@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔥 חופש פיננסי ומחיקת משכנתא</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0f1e;--surface:#111827;--surface2:#1a2235;--surface3:#1f2d3f;
+  --border:#1e3a5f;--text:#e2e8f0;--muted:#64748b;--accent:#10b981;
+  --accent2:#3b82f6;--accent3:#f59e0b;--accent4:#ec4899;--accent5:#8b5cf6;
+  --red:#ef4444;--sidebar:260px;
+}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+#sidebar{width:var(--sidebar);background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;right:0;height:100vh;z-index:100;transition:width .3s}
+#sidebar.collapsed{width:70px}
+.logo{padding:20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;overflow:hidden;white-space:nowrap}
+.logo-icon{font-size:28px;flex-shrink:0}
+.logo-text h1{font-size:16px;font-weight:800;color:var(--accent)}
+.logo-text p{font-size:11px;color:var(--muted)}
+.nav-item{display:flex;align-items:center;gap:12px;padding:12px 18px;cursor:pointer;transition:.2s;border-right:3px solid transparent;white-space:nowrap;overflow:hidden}
+.nav-item:hover{background:var(--surface2);color:var(--accent)}
+.nav-item.active{background:linear-gradient(90deg,rgba(16,185,129,.12),transparent);border-right-color:var(--accent);color:var(--accent)}
+.nav-icon{font-size:18px;flex-shrink:0;width:24px;text-align:center}
+.nav-label{font-size:14px;font-weight:500}
+#sidebar.collapsed .nav-label,#sidebar.collapsed .logo-text{display:none}
+.sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border)}
+.net-worth-badge{background:linear-gradient(135deg,rgba(16,185,129,.2),rgba(59,130,246,.1));border:1px solid rgba(16,185,129,.3);border-radius:12px;padding:12px;text-align:center}
+.net-worth-badge .label{font-size:11px;color:var(--muted)}
+.net-worth-badge .value{font-size:18px;font-weight:800;color:var(--accent)}
+#sidebar.collapsed .net-worth-badge{display:none}
+.toggle-btn{position:absolute;left:-14px;top:50%;transform:translateY(-50%);background:var(--surface3);border:1px solid var(--border);border-radius:50%;width:28px;height:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);transition:.2s}
+.toggle-btn:hover{color:var(--accent)}
+#main{margin-right:var(--sidebar);flex:1;min-height:100vh;transition:margin .3s}
+body.collapsed #main{margin-right:70px}
+.page-header{background:linear-gradient(135deg,var(--surface),var(--surface2));border-bottom:1px solid var(--border);padding:24px 32px;display:flex;align-items:center;justify-content:space-between}
+.page-header h2{font-size:22px;font-weight:800}
+.page-header p{font-size:13px;color:var(--muted);margin-top:2px}
+.header-badge{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);color:var(--accent);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.page{display:none;padding:28px 32px;animation:fadeIn .3s}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px}
+.grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px}
+@media(max-width:1200px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.grid-4,.grid-3,.grid-2,.grid-2-1{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;transition:.2s}
+.card:hover{border-color:rgba(16,185,129,.3)}
+.card-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.kpi-icon{font-size:28px;margin-bottom:8px}
+.kpi-value{font-size:24px;font-weight:800;line-height:1}
+.kpi-label{font-size:12px;color:var(--muted);margin-top:4px}
+.kpi-trend{font-size:12px;margin-top:6px;display:flex;align-items:center;gap:4px;font-weight:600}
+.kpi-trend.up{color:var(--accent)}.kpi-trend.down{color:var(--red)}.kpi-trend.neutral{color:var(--accent3)}
+.kpi-green .kpi-value{color:var(--accent)}.kpi-blue .kpi-value{color:var(--accent2)}
+.kpi-yellow .kpi-value{color:var(--accent3)}.kpi-pink .kpi-value{color:var(--accent4)}
+.kpi-purple .kpi-value{color:var(--accent5)}.kpi-red .kpi-value{color:var(--red)}
+.chart-wrap{position:relative;height:280px}
+.chart-wrap-lg{position:relative;height:340px}
+.chart-wrap-sm{position:relative;height:200px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:10px 14px;text-align:right;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);font-size:12px}
+td{padding:10px 14px;border-bottom:1px solid rgba(30,58,95,.5)}
+tr:hover td{background:var(--surface2)}
+.badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-green{background:rgba(16,185,129,.15);color:var(--accent)}
+.badge-blue{background:rgba(59,130,246,.15);color:var(--accent2)}
+.badge-yellow{background:rgba(245,158,11,.15);color:var(--accent3)}
+.badge-red{background:rgba(239,68,68,.15);color:var(--red)}
+.badge-purple{background:rgba(139,92,246,.15);color:var(--accent5)}
+.tabs{display:flex;gap:8px;margin-bottom:20px}
+.tab{padding:8px 20px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;border:1px solid var(--border);color:var(--muted);transition:.2s}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.slider-group{margin-bottom:20px}
+.slider-group label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+.slider-group label span{color:var(--accent);font-weight:700}
+input[type=range]{width:100%;height:6px;-webkit-appearance:none;appearance:none;background:var(--surface3);border-radius:3px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--bg)}
+.war-entry{background:var(--surface2);border:1px solid var(--border);border-right:4px solid var(--accent);border-radius:12px;padding:16px;margin-bottom:12px}
+.war-entry .date{font-size:11px;color:var(--muted)}
+.war-entry .title{font-size:15px;font-weight:700;margin:4px 0}
+.war-entry .detail{font-size:13px;color:var(--muted)}
+.war-entry .impact{color:var(--accent);font-weight:700;font-size:18px}
+.milestone{display:flex;gap:16px;margin-bottom:20px;align-items:flex-start}
+.milestone-dot{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;border:2px solid}
+.milestone-dot.done{background:rgba(16,185,129,.2);border-color:var(--accent)}
+.milestone-dot.soon{background:rgba(245,158,11,.15);border-color:var(--accent3)}
+.milestone-dot.future{background:rgba(59,130,246,.1);border-color:var(--accent2)}
+.milestone-body h4{font-size:15px;font-weight:700}
+.milestone-body p{font-size:12px;color:var(--muted);margin-top:2px}
+.milestone-body .ms-date{font-size:11px;color:var(--accent);margin-top:4px;font-weight:600}
+.prog-bar{height:8px;background:var(--surface3);border-radius:4px;overflow:hidden;margin:8px 0}
+.prog-bar-fill{height:100%;border-radius:4px;transition:width 1s}
+.result-box{background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(59,130,246,.08));border:1px solid rgba(16,185,129,.3);border-radius:14px;padding:20px;text-align:center}
+.result-box .rb-label{font-size:12px;color:var(--muted)}
+.result-box .rb-value{font-size:28px;font-weight:800;color:var(--accent)}
+.result-box .rb-sub{font-size:12px;color:var(--muted);margin-top:4px}
+.section-divider{height:1px;background:var(--border);margin:20px 0}
+.text-accent{color:var(--accent)}.text-muted{color:var(--muted)}.text-red{color:var(--red)}.fw-bold{font-weight:700}
+.legend-item{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <button class="toggle-btn" onclick="toggleSidebar()">◀</button>
+  <div class="logo">
+    <span class="logo-icon">🔥</span>
+    <div class="logo-text">
+      <h1>חופש פיננסי</h1>
+      <p>מחיקת משכנתא</p>
+    </div>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:8px 0">
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon">🏠</span><span class="nav-label">לוח בקרה</span></div>
+    <div class="nav-item" onclick="showPage('mortgage',this)"><span class="nav-icon">⚔️</span><span class="nav-label">מחיקת משכנתא</span></div>
+    <div class="nav-item" onclick="showPage('wealth',this)"><span class="nav-icon">📈</span><span class="nav-label">עושר והשקעות</span></div>
+    <div class="nav-item" onclick="showPage('milestones',this)"><span class="nav-icon">🏆</span><span class="nav-label">מסע אבני דרך</span></div>
+    <div class="nav-item" onclick="showPage('simulations',this)"><span class="nav-icon">🧪</span><span class="nav-label">חדר סימולציות</span></div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="net-worth-badge">
+      <div class="label">שווי נקי כולל (כולל דירה)</div>
+      <div class="value">₪3,396,729</div>
+      <div style="font-size:11px;color:var(--accent);margin-top:2px">▲ +₪617,938 מינואר 2026</div>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+
+<!-- ═══ DASHBOARD ═══ -->
+<div id="page-dashboard" class="page active">
+  <div class="page-header">
+    <div><h2>🏠 לוח הבקרה הראשי</h2><p>מצב פיננסי כולל — מרץ 2026</p></div>
+    <span class="header-badge">עדכני</span>
+  </div>
+  <div style="padding:28px 32px">
+    <div class="grid-4">
+      <div class="card kpi-green">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-value">₪3,396,729</div>
+        <div class="kpi-label">שווי נקי כולל (דירה + השקעות − משכנתא)</div>
+        <div class="kpi-trend up">▲ +₪44,588 מינואר 2026</div>
+      </div>
+      <div class="card kpi-blue">
+        <div class="kpi-icon">🏦</div>
+        <div class="kpi-value">₪3,765,780</div>
+        <div class="kpi-label">סך נכסים (כולל דירה)</div>
+        <div class="kpi-trend up">▲ +₪413,639 מינואר 2025</div>
+      </div>
+      <div class="card kpi-red">
+        <div class="kpi-icon">🏚️</div>
+        <div class="kpi-value">₪369,051</div>
+        <div class="kpi-label">יתרת משכנתא</div>
+        <div class="kpi-trend up">▼ ₪44,588 שולם מאז ינואר 2026</div>
+      </div>
+      <div class="card kpi-yellow">
+        <div class="kpi-icon">📊</div>
+        <div class="kpi-value">90.2%</div>
+        <div class="kpi-label">הון עצמי בדירה</div>
+        <div class="kpi-trend up">▲ מ-48% ב-2023</div>
+      </div>
+    </div>
+    <div class="grid-4">
+      <div class="card kpi-purple">
+        <div class="kpi-icon">🏛️</div>
+        <div class="kpi-value">₪1,700,000</div>
+        <div class="kpi-label">שווי הדירה</div>
+        <div class="kpi-trend up">▲ +₪50,000 מ-2025</div>
+      </div>
+      <div class="card kpi-blue">
+        <div class="kpi-icon">🏦</div>
+        <div class="kpi-value">₪723,915</div>
+        <div class="kpi-label">פנסיה (יוסי + מרים)</div>
+        <div class="kpi-trend up">▲ +₪142,915 מ-2024</div>
+      </div>
+      <div class="card kpi-green">
+        <div class="kpi-icon">💼</div>
+        <div class="kpi-value">₪1,067,754</div>
+        <div class="kpi-label">גמל להשקעה + קרנות השתלמות</div>
+        <div class="kpi-trend up">▲ +₪272,000 מ-2025</div>
+      </div>
+      <div class="card kpi-yellow">
+        <div class="kpi-icon">💵</div>
+        <div class="kpi-value">₪202,729</div>
+        <div class="kpi-label">מזומן ונזיל</div>
+        <div class="kpi-trend neutral">→ קבוע יחסית</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px">
+      <div class="card-title">📊 שווי נקי, נכסים ומשכנתא לאורך זמן (2023–2026)</div>
+      <div class="chart-wrap-lg"><canvas id="netWorthChart"></canvas></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🥧 פירוט נכסים — מרץ 2026</div>
+        <div style="display:flex;gap:20px;align-items:center">
+          <div style="position:relative;height:200px;width:200px;flex-shrink:0"><canvas id="assetPieChart"></canvas></div>
+          <div style="flex:1">
+            <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div><span>דירה</span><span style="margin-right:auto;font-weight:700">₪1,700,000</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div><span>גמל + השתלמות</span><span style="margin-right:auto;font-weight:700">₪1,067,754</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6"></div><span>פנסיה</span><span style="margin-right:auto;font-weight:700">₪723,915</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#ec4899"></div><span>מזומן ונזיל</span><span style="margin-right:auto;font-weight:700">₪202,729</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div><span>IBI + בלוגרין</span><span style="margin-right:auto;font-weight:700">₪56,383</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#6b7280"></div><span>רכב</span><span style="margin-right:auto;font-weight:700">₪15,000</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">💰 הכנסה חודשית — ₪42,583</div>
+        <div style="display:flex;justify-content:space-around;margin:20px 0">
+          <div style="text-align:center"><div style="font-size:11px;color:var(--muted)">משכורת + עסק</div><div style="font-size:22px;font-weight:800;color:var(--accent)">₪42,583</div></div>
+          <div style="text-align:center"><div style="font-size:11px;color:var(--muted)">החזר משכנתא</div><div style="font-size:22px;font-weight:800;color:var(--red)">₪5,780</div></div>
+          <div style="text-align:center"><div style="font-size:11px;color:var(--muted)">פנוי לחיסכון</div><div style="font-size:22px;font-weight:800;color:var(--accent2)">₪36,803</div></div>
+        </div>
+        <div class="chart-wrap-sm"><canvas id="incomeExpenseChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MORTGAGE ═══ -->
+<div id="page-mortgage" class="page">
+  <div class="page-header">
+    <div><h2>⚔️ מחיקת המשכנתא</h2><p>ירידה מ-709,497 ₪ (2023) ל-369,051 ₪ היום</p></div>
+    <span class="header-badge">90.2% הון עצמי</span>
+  </div>
+  <div style="padding:28px 32px">
+    <div class="grid-4">
+      <div class="card kpi-red">
+        <div class="kpi-icon">🏚️</div>
+        <div class="kpi-value">₪369,051</div>
+        <div class="kpi-label">יתרת קרן</div>
+        <div class="kpi-trend up">▼ ₪340,446 שולם מאז 2023</div>
+      </div>
+      <div class="card kpi-yellow">
+        <div class="kpi-icon">💸</div>
+        <div class="kpi-value">₪5,780</div>
+        <div class="kpi-label">החזר חודשי</div>
+        <div class="kpi-trend neutral">קרן + ריבית</div>
+      </div>
+      <div class="card kpi-green">
+        <div class="kpi-icon">📅</div>
+        <div class="kpi-value">~5.5 שנה</div>
+        <div class="kpi-label">זמן נותר לפירעון</div>
+        <div class="kpi-trend up">סיום צפוי: 2031</div>
+      </div>
+      <div class="card kpi-blue">
+        <div class="kpi-icon">🏠</div>
+        <div class="kpi-value">₪1,330,949</div>
+        <div class="kpi-label">הון עצמי בדירה</div>
+        <div class="kpi-trend up">▲ 90.2% מהנכס</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px">
+      <div class="card-title">📉 גרף שריפת המשכנתא — בפועל vs ללא פירעונות מוקדמים</div>
+      <div class="chart-wrap-lg"><canvas id="mortgageBurnChart"></canvas></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">📊 יתרת משכנתא לפי שנה (נתוני אקסל)</div>
+        <div class="chart-wrap"><canvas id="mortgageHistChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">⚔️ יומן המלחמה — פירעונות מוקדמים</div>
+        <div class="war-entry">
+          <div class="date">2022–2023</div>
+          <div class="title">הלוואות נוספות שנסגרו</div>
+          <div class="detail">הלוואה מזרחי + הלוואת בנק ירושלים (7.9%)</div>
+          <div class="impact">₪183,509 ↓</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">סגירת 2 הלוואות שחסכה ריבית גבוהה</div>
+        </div>
+        <div class="war-entry">
+          <div class="date">2023–2025</div>
+          <div class="title">תשלומים שוטפים + פירעון חלקי</div>
+          <div class="detail">הורדה מ-709,497 ל-413,639 תוך שנתיים</div>
+          <div class="impact">₪295,858 ↓</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">ירידה ממוצעת ₪12,327/חודש</div>
+        </div>
+        <div class="war-entry">
+          <div class="date">ינואר–מרץ 2026</div>
+          <div class="title">3 תשלומי 2026</div>
+          <div class="detail">המשך החזרים שוטפים ₪5,780/חודש</div>
+          <div class="impact">₪44,588 ↓</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">יתרה נוכחית: ₪369,051</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ WEALTH ═══ -->
+<div id="page-wealth" class="page">
+  <div class="page-header">
+    <div><h2>📈 עושר והשקעות</h2><p>גמל, השתלמות, פנסיה ותיקי השקעות</p></div>
+    <span class="header-badge">₪2,065,780 פיננסי</span>
+  </div>
+  <div style="padding:28px 32px">
+    <div class="tabs">
+      <div class="tab active" onclick="showTab('wealth','gemel',this)">💼 גמל + השתלמות</div>
+      <div class="tab" onclick="showTab('wealth','pension',this)">🏛️ פנסיה</div>
+      <div class="tab" onclick="showTab('wealth','invest',this)">📈 תיקי השקעות</div>
+    </div>
+
+    <!-- GEMEL TAB -->
+    <div id="wealth-gemel" class="tab-content active">
+      <div class="grid-3">
+        <div class="card kpi-green">
+          <div class="kpi-icon">💼</div>
+          <div class="kpi-value">₪667,019</div>
+          <div class="kpi-label">גמל להשקעה — מור/הראל (יוסי)</div>
+          <div class="kpi-trend up">▲ +₪112,818 מ-2025</div>
+        </div>
+        <div class="card kpi-blue">
+          <div class="kpi-icon">🎓</div>
+          <div class="kpi-value">₪213,169</div>
+          <div class="kpi-label">קרן השתלמות — מגדל (יוסי)</div>
+          <div class="kpi-trend up">▲ +₪46,312 מ-2025</div>
+        </div>
+        <div class="card kpi-purple">
+          <div class="kpi-icon">🎓</div>
+          <div class="kpi-value">₪144,236</div>
+          <div class="kpi-label">קרן השתלמות — אלטשולר (מרים)</div>
+          <div class="kpi-trend up">▲ +₪46,332 מ-2025</div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card kpi-yellow">
+          <div class="kpi-icon">💰</div>
+          <div class="kpi-value">₪34,725</div>
+          <div class="kpi-label">גמל מרים — אלטשולר</div>
+          <div class="kpi-trend up">▲ +₪10,340 מ-2025</div>
+        </div>
+        <div class="card kpi-pink">
+          <div class="kpi-icon">💰</div>
+          <div class="kpi-value">₪5,501</div>
+          <div class="kpi-label">השתלמות מרים — מנורה</div>
+          <div class="kpi-trend up">▲ +₪648</div>
+        </div>
+        <div class="card kpi-green">
+          <div class="kpi-icon">🏆</div>
+          <div class="kpi-value">₪1,067,754</div>
+          <div class="kpi-label">סך גמל + השתלמות</div>
+          <div class="kpi-trend up">▲ +₪216,450 מ-2025</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📊 גידול גמל + השתלמות לאורך זמן</div>
+        <div class="chart-wrap-lg"><canvas id="gemelChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- PENSION TAB -->
+    <div id="wealth-pension" class="tab-content">
+      <div class="grid-3">
+        <div class="card kpi-blue">
+          <div class="kpi-icon">🏛️</div>
+          <div class="kpi-value">₪386,130</div>
+          <div class="kpi-label">פנסיה יוסי — מגדל</div>
+          <div class="kpi-trend up">▲ +₪82,829 מ-2025</div>
+        </div>
+        <div class="card kpi-purple">
+          <div class="kpi-icon">🏛️</div>
+          <div class="kpi-value">₪337,785</div>
+          <div class="kpi-label">פנסיה מרים — מיטב</div>
+          <div class="kpi-trend up">▲ +₪60,325 מ-2025</div>
+        </div>
+        <div class="card kpi-green">
+          <div class="kpi-icon">🏆</div>
+          <div class="kpi-value">₪723,915</div>
+          <div class="kpi-label">סך פנסיה</div>
+          <div class="kpi-trend up">▲ +₪143,154 מ-2025</div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">📊 גידול פנסיה לאורך זמן</div>
+        <div class="chart-wrap-lg"><canvas id="pensionChart"></canvas></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🎯 תחזית לגיל פרישה (67)</div>
+          <div class="result-box" style="margin-bottom:16px">
+            <div class="rb-label">פנסיה צפויה בגיל 67</div>
+            <div class="rb-value">₪3,800,000</div>
+            <div class="rb-sub">בהנחת תשואה 5% שנתית | ~31 שנה</div>
+          </div>
+          <div style="display:flex;justify-content:space-around">
+            <div style="text-align:center"><div style="font-size:11px;color:var(--muted)">שנים לפרישה</div><div style="font-size:20px;font-weight:800;color:var(--accent2)">~31</div></div>
+            <div style="text-align:center"><div style="font-size:11px;color:var(--muted)">קצבה חודשית צפויה</div><div style="font-size:20px;font-weight:800;color:var(--accent)">₪16,500</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">💼 פירוט הפקדות חודשיות לפנסיה</div>
+          <table>
+            <tr><th>רכיב</th><th>עובד</th><th>מעסיק</th><th>סך</th></tr>
+            <tr><td>פנסיה יוסי</td><td>₪1,800</td><td>₪3,000</td><td class="text-accent fw-bold">₪4,800</td></tr>
+            <tr><td>פנסיה מרים</td><td>₪800</td><td>₪1,200</td><td class="text-accent fw-bold">₪2,000</td></tr>
+            <tr style="background:var(--surface2)"><td><strong>סך פנסיה</strong></td><td><strong>₪2,600</strong></td><td><strong>₪4,200</strong></td><td class="text-accent fw-bold">₪6,800</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVEST TAB -->
+    <div id="wealth-invest" class="tab-content">
+      <div class="grid-3">
+        <div class="card kpi-green">
+          <div class="kpi-icon">📈</div>
+          <div class="kpi-value">₪19,922</div>
+          <div class="kpi-label">IBI — תיק השקעות</div>
+          <div class="kpi-trend up">▲ +₪4,672 מ-2025</div>
+        </div>
+        <div class="card kpi-blue">
+          <div class="kpi-icon">🌿</div>
+          <div class="kpi-value">₪36,461</div>
+          <div class="kpi-label">בלוגרין — השקעה אלטרנטיבית</div>
+          <div class="kpi-trend neutral">→ ₪36,450 מ-2020</div>
+        </div>
+        <div class="card kpi-yellow">
+          <div class="kpi-icon">🏆</div>
+          <div class="kpi-value">₪56,383</div>
+          <div class="kpi-label">סך תיקי השקעות ישירים</div>
+          <div class="kpi-trend up">▲ +₪4,672 מ-2025</div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">📊 פירוט כל הנכסים הפיננסיים — ינואר 2026</div>
+        <table>
+          <tr><th>נכס</th><th>ינואר 2023</th><th>ינואר 2024</th><th>ינואר 2025</th><th>ינואר 2026</th><th>שינוי</th></tr>
+          <tr><td>גמל מור/הראל (יוסי)</td><td>₪273,253</td><td>₪308,962</td><td>₪554,201</td><td class="text-accent fw-bold">₪667,019</td><td><span class="badge badge-green">+₪112,818</span></td></tr>
+          <tr><td>קרן השתלמות מגדל (יוסי)</td><td>—</td><td>—</td><td>—</td><td class="text-accent fw-bold">₪213,169</td><td><span class="badge badge-green">+₪46,312</span></td></tr>
+          <tr><td>קרן השתלמות אלטשולר (מרים)</td><td>₪29,066</td><td>₪57,248</td><td>₪97,904</td><td class="text-accent fw-bold">₪144,236</td><td><span class="badge badge-green">+₪46,332</span></td></tr>
+          <tr><td>גמל מרים אלטשולר</td><td>₪3,632</td><td>₪11,991</td><td>₪24,385</td><td class="text-accent fw-bold">₪34,725</td><td><span class="badge badge-green">+₪10,340</span></td></tr>
+          <tr><td>פנסיה יוסי מגדל</td><td>—</td><td>₪239,992</td><td>—</td><td class="text-accent fw-bold">₪386,130</td><td><span class="badge badge-green">+₪82,829</span></td></tr>
+          <tr><td>פנסיה מרים מיטב</td><td>—</td><td>₪179,166</td><td>₪277,460</td><td class="text-accent fw-bold">₪337,785</td><td><span class="badge badge-green">+₪60,325</span></td></tr>
+          <tr><td>מזרחי טפחות</td><td>₪9,027</td><td>₪34,653</td><td>₪44,392</td><td class="text-accent fw-bold">₪123,426</td><td><span class="badge badge-green">+₪79,034</span></td></tr>
+          <tr><td>IBI + בלוגרין</td><td>—</td><td>—</td><td>₪36,461</td><td class="text-accent fw-bold">₪56,383</td><td><span class="badge badge-green">+₪4,672</span></td></tr>
+          <tr style="background:var(--surface2)"><td><strong>סה"כ פיננסי</strong></td><td><strong>₪706,266</strong></td><td><strong>₪1,122,193</strong></td><td><strong>₪1,610,817</strong></td><td class="text-accent fw-bold"><strong>₪2,065,780</strong></td><td><span class="badge badge-green">+₪454,963</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MILESTONES ═══ -->
+<div id="page-milestones" class="page">
+  <div class="page-header">
+    <div><h2>🏆 מסע אבני הדרך</h2><p>ציוני דרך שהושגו ויעדים עתידיים</p></div>
+    <span class="header-badge">5 הושגו</span>
+  </div>
+  <div style="padding:28px 32px">
+    <div class="card" style="margin-bottom:24px">
+      <div class="card-title">🛫 Runway — מסלול לחופש פיננסי (2023–2033)</div>
+      <div class="chart-wrap-lg"><canvas id="runwayChart"></canvas></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🏆 ציוני דרך</div>
+        <div class="milestone">
+          <div class="milestone-dot done">✅</div>
+          <div class="milestone-body">
+            <h4>שווי נקי עבר ₪1,000,000</h4>
+            <p>נכסים כולל דירה מינוס משכנתא</p>
+            <div class="ms-date">הושג: ~2023</div>
+          </div>
+        </div>
+        <div class="milestone">
+          <div class="milestone-dot done">✅</div>
+          <div class="milestone-body">
+            <h4>גמל להשקעה חצה ₪500,000</h4>
+            <p>המנוע הפיננסי המרכזי — מור/הראל</p>
+            <div class="ms-date">הושג: ינואר 2025</div>
+          </div>
+        </div>
+        <div class="milestone">
+          <div class="milestone-dot done">✅</div>
+          <div class="milestone-body">
+            <h4>שווי נקי כולל ₪2,000,000</h4>
+            <p>אבן דרך משמעותית</p>
+            <div class="ms-date">הושג: ~2024</div>
+          </div>
+        </div>
+        <div class="milestone">
+          <div class="milestone-dot done">✅</div>
+          <div class="milestone-body">
+            <h4>פנסיה כוללת חצתה ₪500,000</h4>
+            <p>יוסי + מרים יחד</p>
+            <div class="ms-date">הושג: 2025</div>
+          </div>
+        </div>
+        <div class="milestone">
+          <div class="milestone-dot done">✅</div>
+          <div class="milestone-body">
+            <h4>שווי נקי ₪3,000,000+</h4>
+            <p>חצינו את ה-3 מיליון</p>
+            <div class="ms-date">הושג: ינואר 2026</div>
+          </div>
+        </div>
+        <div class="milestone">
+          <div class="milestone-dot soon">🎯</div>
+          <div class="milestone-body">
+            <h4>מחיקת משכנתא מוחלטת</h4>
+            <p>יתרה תרד לאפס</p>
+            <div class="ms-date">צפוי: 2031</div>
+          </div>
+        </div>
+        <div class="milestone">
+          <div class="milestone-dot future">🚀</div>
+          <div class="milestone-body">
+            <h4>FIRE — עצמאות פיננסית</h4>
+            <p>שווי נקי ₪4,500,000 (25x הוצאות)</p>
+            <div class="ms-date">צפוי: 2031–2033</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-title">📊 צמיחת שווי נקי — נתונים מהאקסל</div>
+          <table>
+            <tr><th>תאריך</th><th>פיננסי</th><th>הון דירה</th><th>שווי נקי כולל</th><th>צמיחה</th></tr>
+            <tr><td>ינואר 2023</td><td>₪706,266</td><td>₪890,504</td><td class="text-accent fw-bold">₪1,596,770</td><td>—</td></tr>
+            <tr><td>ינואר 2024</td><td>₪1,122,193</td><td>₪956,758</td><td class="text-accent fw-bold">₪2,078,950</td><td><span class="badge badge-green">+30.2%</span></td></tr>
+            <tr><td>ינואר 2025</td><td>₪1,610,817</td><td>₪1,167,974</td><td class="text-accent fw-bold">₪2,778,791</td><td><span class="badge badge-green">+33.7%</span></td></tr>
+            <tr><td>ינואר 2026</td><td>₪2,065,780</td><td>₪1,286,361</td><td class="text-accent fw-bold">₪3,352,141</td><td><span class="badge badge-green">+20.6%</span></td></tr>
+            <tr style="background:rgba(16,185,129,.08)"><td><strong>מרץ 2026</strong></td><td>₪2,065,780</td><td>₪1,330,949</td><td class="text-accent fw-bold"><strong>₪3,396,729</strong></td><td><span class="badge badge-green">+1.3%</span></td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">🎉 Victory Feed</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="background:var(--surface2);border-radius:10px;padding:12px;border-right:3px solid var(--accent);font-size:13px">
+              <span style="color:var(--muted);font-size:11px">מרץ 2026</span>
+              <div>🏆 <strong>שווי נקי ₪3,396,729</strong> — שיא כל הזמנים!</div>
+            </div>
+            <div style="background:var(--surface2);border-radius:10px;padding:12px;border-right:3px solid var(--accent2);font-size:13px">
+              <span style="color:var(--muted);font-size:11px">ינואר 2026</span>
+              <div>💼 <strong>גמל להשקעה ₪667,019</strong> — גידול של ₪112,818 בשנה!</div>
+            </div>
+            <div style="background:var(--surface2);border-radius:10px;padding:12px;border-right:3px solid var(--accent3);font-size:13px">
+              <span style="color:var(--muted);font-size:11px">2026</span>
+              <div>🏚️ <strong>משכנתא ₪369,051</strong> — ירידה של 90% מהשיא!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SIMULATIONS ═══ -->
+<div id="page-simulations" class="page">
+  <div class="page-header">
+    <div><h2>🧪 חדר הסימולציות</h2><p>פירעון מוקדם ומחשבון FIRE אינטרקטיבי</p></div>
+    <span class="header-badge">אינטרקטיבי</span>
+  </div>
+  <div style="padding:28px 32px">
+    <div class="tabs">
+      <div class="tab active" onclick="showTab('sim','payoff',this)">🏚️ פירעון מוקדם</div>
+      <div class="tab" onclick="showTab('sim','fire',this)">🔥 FIRE Calculator</div>
+    </div>
+
+    <div id="sim-payoff" class="tab-content active">
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="card-title">📉 השפעת תשלומים נוספים על יתרת המשכנתא</div>
+          <div class="chart-wrap-lg"><canvas id="payoffChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">⚙️ פרמטרים</div>
+          <div style="background:var(--surface2);border-radius:10px;padding:12px;margin-bottom:16px;font-size:12px;color:var(--muted)">
+            יתרה נוכחית: <strong style="color:var(--accent)">₪369,051</strong> | החזר חודשי: <strong style="color:var(--accent)">₪5,780</strong>
+          </div>
+          <div class="slider-group">
+            <label>תשלום חודשי נוסף <span id="extraMonthly-val">₪0</span></label>
+            <input type="range" id="extraMonthly" min="0" max="10000" step="500" value="0" oninput="updatePayoff()">
+          </div>
+          <div class="slider-group">
+            <label>פירעון חד-פעמי עכשיו <span id="lumpSum-val">₪0</span></label>
+            <input type="range" id="lumpSum" min="0" max="300000" step="10000" value="0" oninput="updatePayoff()">
+          </div>
+          <div class="slider-group">
+            <label>ריבית שנתית (%) <span id="mortRate-val">3.2%</span></label>
+            <input type="range" id="mortRate" min="2" max="6" step="0.1" value="3.2" oninput="updatePayoff()">
+          </div>
+          <div class="section-divider"></div>
+          <div class="result-box">
+            <div class="rb-label">חיסכון בריבית</div>
+            <div class="rb-value" id="interestSaved">₪0</div>
+            <div class="rb-sub" id="timeSaved">אין שינוי</div>
+          </div>
+          <div style="margin-top:12px;display:flex;justify-content:space-around">
+            <div style="text-align:center"><div style="font-size:11px;color:var(--muted)">סיום ללא שינוי</div><div style="font-size:16px;font-weight:700;color:var(--muted)" id="baseEndDate">2031</div></div>
+            <div style="text-align:center"><div style="font-size:11px;color:var(--muted)">סיום חדש</div><div style="font-size:16px;font-weight:700;color:var(--accent)" id="newEndDate">2031</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="sim-fire" class="tab-content">
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="card-title">🔥 מסלול לFIRE — שווי נקי vs יעד</div>
+          <div class="chart-wrap-lg"><canvas id="fireChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">⚙️ הנחות FIRE</div>
+          <div style="background:var(--surface2);border-radius:10px;padding:12px;margin-bottom:16px;font-size:12px;color:var(--muted)">
+            שווי נקי נוכחי: <strong style="color:var(--accent)">₪3,396,729</strong>
+          </div>
+          <div class="slider-group">
+            <label>הוצאות חודשיות <span id="expenses-val">₪15,000</span></label>
+            <input type="range" id="expenses" min="5000" max="30000" step="500" value="15000" oninput="updateFire()">
+          </div>
+          <div class="slider-group">
+            <label>תשואה שנתית (%) <span id="fireReturn-val">7%</span></label>
+            <input type="range" id="fireReturn" min="3" max="12" step="0.5" value="7" oninput="updateFire()">
+          </div>
+          <div class="slider-group">
+            <label>חיסכון חודשי נוסף <span id="monthlySave-val">₪10,000</span></label>
+            <input type="range" id="monthlySave" min="0" max="30000" step="500" value="10000" oninput="updateFire()">
+          </div>
+          <div class="slider-group">
+            <label>שיעור משיכה שנתי (%) <span id="withdrawRate-val">4%</span></label>
+            <input type="range" id="withdrawRate" min="2" max="6" step="0.25" value="4" oninput="updateFire()">
+          </div>
+          <div class="section-divider"></div>
+          <div class="result-box">
+            <div class="rb-label">יעד FIRE (25x הוצאות שנתיות)</div>
+            <div class="rb-value" id="fireTarget">₪4,500,000</div>
+            <div class="rb-sub" id="fireYear">מגיעים ב: ...</div>
+          </div>
+          <div style="margin-top:12px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--muted)">התקדמות לFIRE</span><span style="font-size:12px;font-weight:700;color:var(--accent)" id="fireProgress">75.5%</span></div>
+            <div class="prog-bar"><div class="prog-bar-fill" id="fireProgressBar" style="width:75.5%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+<script>
+Chart.defaults.color='#94a3b8';
+Chart.defaults.font.family='Heebo';
+Chart.defaults.font.size=12;
+const gridColor='rgba(30,58,95,0.5)';
+function ilsFormatter(v){return v>=1000000?'₪'+(v/1000000).toFixed(2)+'M':v>=1000?'₪'+(v/1000).toFixed(0)+'K':'₪'+v}
+
+// ── REAL DATA FROM EXCEL ──
+// Snapshots: Jan2023, Jan2024, Jan2025, Jan2026, Mar2026
+const snapLabels=['ינ׳ 2023','ינ׳ 2024','ינ׳ 2025','ינ׳ 2026','מרץ 2026'];
+const snapFinancial=[706266,1122193,1610817,2065780,2065780];
+const snapHomeValue=[1600000,1600000,1650000,1700000,1700000];
+const snapDebt=[709497,643242,482026,413639,369051];
+const snapNetWorth=[1596770,2078950,2778791,3352141,3396729];
+const snapTotalAssets=[2306266,2722193,3260817,3765780,3765780];
+
+// Gemel+Hishtalmut history (approximate from known data points)
+const gemelHistory=[273253+29066+3632, 308962+57248+11991, 554201+97904+24385, 667019+144236+34725+213169+3103+5501, 667019+144236+34725+213169+3103+5501];
+// Pension history
+const pensionHistory=[0,239992+179166,0+277460,386130+337785,386130+337785];
+// Actually use better estimates:
+const gemelData=[305951,378201,676490,1067754,1067754];
+const pensionData=[0,419158,580895,723915,723915];
+
+// Mortgage burn
+function buildBurn(balance,monthlyPmt,annualRate,months){
+  const r=annualRate/100/12;
+  const pts=[{y:2026.25,b:balance}];
+  let b=balance;
+  for(let m=1;m<=months;m++){
+    const interest=b*r;
+    const princ=monthlyPmt-interest;
+    b-=princ;
+    if(b<0)b=0;
+    if(m%3===0)pts.push({y:2026.25+m/12,b:Math.round(b)});
+    if(b<=0)break;
+  }
+  return pts;
+}
+
+function initCharts(){
+  // 1. Net Worth main chart
+  new Chart(document.getElementById('netWorthChart'),{
+    type:'line',
+    data:{
+      labels:snapLabels,
+      datasets:[
+        {label:'שווי נקי כולל',data:snapNetWorth,fill:true,borderColor:'#10b981',backgroundColor:'rgba(16,185,129,0.12)',tension:0.4,pointRadius:5,pointBackgroundColor:'#10b981',borderWidth:2.5},
+        {label:'סך נכסים (כולל דירה)',data:snapTotalAssets,fill:true,borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.07)',tension:0.4,pointRadius:5,pointBackgroundColor:'#3b82f6',borderWidth:2},
+        {label:'חוב (משכנתא)',data:snapDebt,fill:false,borderColor:'#ef4444',backgroundColor:'rgba(239,68,68,0.0)',tension:0.4,pointRadius:5,pointBackgroundColor:'#ef4444',borderWidth:2,borderDash:[5,3]},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',rtl:true}},scales:{
+      x:{grid:{color:gridColor}},
+      y:{grid:{color:gridColor},ticks:{callback:v=>ilsFormatter(v)}}
+    }}
+  });
+
+  // 2. Asset Pie
+  new Chart(document.getElementById('assetPieChart'),{
+    type:'doughnut',
+    data:{
+      labels:['דירה','גמל+השתלמות','פנסיה','מזומן','IBI+בלוגרין','רכב'],
+      datasets:[{data:[1700000,1067754,723915,202729,56383,15000],backgroundColor:['#10b981','#3b82f6','#8b5cf6','#ec4899','#f59e0b','#6b7280'],borderWidth:0,hoverOffset:8}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}
+  });
+
+  // 3. Income/expense chart
+  new Chart(document.getElementById('incomeExpenseChart'),{
+    type:'doughnut',
+    data:{
+      labels:['פנוי לחיסכון','החזר משכנתא','הוצאות'],
+      datasets:[{data:[36803,5780,0],backgroundColor:['#10b981','#ef4444','#3b82f6'],borderWidth:0}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{position:'bottom',rtl:true}}}
+  });
+
+  // 4. Mortgage burn chart
+  const burnBase=buildBurn(369051,5780,3.2,200);
+  const burnExtra=buildBurn(369051,5780+3000,3.2,200);
+  new Chart(document.getElementById('mortgageBurnChart'),{
+    type:'line',
+    data:{
+      labels:burnBase.map(p=>p.y.toFixed(2)),
+      datasets:[
+        {label:'פירעון רגיל (₪5,780/חודש)',data:burnBase.map(p=>p.b),fill:true,borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.1)',tension:0.3,pointRadius:2,borderWidth:2},
+        {label:'+ ₪3,000/חודש נוסף',data:burnExtra.slice(0,burnBase.length).map(p=>p.b),fill:true,borderColor:'#10b981',backgroundColor:'rgba(16,185,129,0.12)',tension:0.3,pointRadius:2,borderWidth:2,borderDash:[5,3]},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',rtl:true}},scales:{
+      x:{grid:{color:gridColor},ticks:{maxTicksLimit:10}},
+      y:{grid:{color:gridColor},ticks:{callback:v=>ilsFormatter(v)}}
+    }}
+  });
+
+  // 5. Mortgage historical data chart
+  new Chart(document.getElementById('mortgageHistChart'),{
+    type:'bar',
+    data:{
+      labels:['ינ׳ 2023','ינ׳ 2024','ינ׳ 2025','ינ׳ 2026','מרץ 2026'],
+      datasets:[
+        {label:'יתרת חוב כולל',data:[709497,643242,482026,413639,369051],backgroundColor:['rgba(239,68,68,0.7)','rgba(239,68,68,0.7)','rgba(245,158,11,0.7)','rgba(245,158,11,0.7)','rgba(16,185,129,0.8)']},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{
+      x:{grid:{color:gridColor}},
+      y:{grid:{color:gridColor},ticks:{callback:v=>ilsFormatter(v)}}
+    }}
+  });
+
+  // 6. Gemel chart
+  new Chart(document.getElementById('gemelChart'),{
+    type:'line',
+    data:{
+      labels:snapLabels,
+      datasets:[
+        {label:'גמל + השתלמות',data:gemelData,fill:true,borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.12)',tension:0.4,pointRadius:5},
+        {label:'פנסיה',data:pensionData,fill:true,borderColor:'#8b5cf6',backgroundColor:'rgba(139,92,246,0.08)',tension:0.4,pointRadius:5},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',rtl:true}},scales:{
+      x:{grid:{color:gridColor}},
+      y:{grid:{color:gridColor},ticks:{callback:v=>ilsFormatter(v)}}
+    }}
+  });
+
+  // 7. Pension chart
+  new Chart(document.getElementById('pensionChart'),{
+    type:'bar',
+    data:{
+      labels:snapLabels,
+      datasets:[
+        {label:'פנסיה יוסי מגדל',data:[0,239992,303301,386130,386130],backgroundColor:'rgba(59,130,246,0.75)',stack:'s'},
+        {label:'פנסיה מרים מיטב',data:[0,179166,277460,337785,337785],backgroundColor:'rgba(139,92,246,0.75)',stack:'s'},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',rtl:true}},scales:{
+      x:{stacked:true,grid:{color:gridColor}},
+      y:{stacked:true,grid:{color:gridColor},ticks:{callback:v=>ilsFormatter(v)}}
+    }}
+  });
+
+  // 8. Runway chart
+  const rwYears=['2023','2024','2025','2026','2027','2028','2029','2030','2031','2032','2033'];
+  // Project from Jan 2026 forward: assuming 15% annual growth on financial assets, home stays 1.7M, mortgage burns
+  function projectNW(startNW,years){
+    const out=[startNW];
+    let nw=startNW;
+    for(let i=1;i<years;i++){nw=nw*1.14;out.push(Math.round(nw));}
+    return out;
+  }
+  const rwNW=[1596770,2078950,2778791,3352141,...projectNW(3500000,7)];
+  const rwFire=rwYears.map(()=>4500000);
+  new Chart(document.getElementById('runwayChart'),{
+    type:'line',
+    data:{
+      labels:rwYears,
+      datasets:[
+        {label:'שווי נקי כולל',data:rwNW,fill:true,borderColor:'#10b981',backgroundColor:'rgba(16,185,129,0.12)',tension:0.4,pointRadius:4,borderWidth:2.5},
+        {label:'יעד FIRE ₪4.5M',data:rwFire,fill:false,borderColor:'#f59e0b',borderDash:[8,4],pointRadius:0,tension:0,borderWidth:1.5},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',rtl:true}},scales:{
+      x:{grid:{color:gridColor}},
+      y:{grid:{color:gridColor},ticks:{callback:v=>ilsFormatter(v)}}
+    }}
+  });
+
+  // 9. Payoff Chart (initial)
+  window.payoffChart=new Chart(document.getElementById('payoffChart'),{
+    type:'line',
+    data:{labels:[],datasets:[
+      {label:'יתרה עם שינויים',data:[],borderColor:'#10b981',fill:true,backgroundColor:'rgba(16,185,129,0.1)',tension:0.3,pointRadius:2},
+      {label:'יתרה ללא שינויים',data:[],borderColor:'#ef4444',fill:false,borderDash:[5,3],tension:0.3,pointRadius:2},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',rtl:true}},scales:{
+      x:{grid:{color:gridColor},ticks:{maxTicksLimit:8}},
+      y:{grid:{color:gridColor},ticks:{callback:v=>ilsFormatter(v)}}
+    }}
+  });
+
+  // 10. Fire Chart (initial)
+  window.fireChart=new Chart(document.getElementById('fireChart'),{
+    type:'line',
+    data:{labels:[],datasets:[
+      {label:'שווי נקי צפוי',data:[],borderColor:'#10b981',fill:true,backgroundColor:'rgba(16,185,129,0.1)',tension:0.4,pointRadius:3},
+      {label:'יעד FIRE',data:[],borderColor:'#f59e0b',fill:false,borderDash:[6,3],tension:0,pointRadius:0},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',rtl:true}},scales:{
+      x:{grid:{color:gridColor}},
+      y:{grid:{color:gridColor},ticks:{callback:v=>ilsFormatter(v)}}
+    }}
+  });
+
+  updatePayoff();
+  updateFire();
+}
+
+// ── PAYOFF SIMULATION ──
+function updatePayoff(){
+  const extra=parseInt(document.getElementById('extraMonthly').value);
+  const lump=parseInt(document.getElementById('lumpSum').value);
+  const rate=parseFloat(document.getElementById('mortRate').value);
+  document.getElementById('extraMonthly-val').textContent='₪'+extra.toLocaleString();
+  document.getElementById('lumpSum-val').textContent='₪'+lump.toLocaleString();
+  document.getElementById('mortRate-val').textContent=rate.toFixed(1)+'%';
+
+  function simulate(extraM,lumpP){
+    const r=rate/100/12;
+    let b=369051-lumpP; if(b<0)b=0;
+    const pmt=5780+extraM;
+    const labels=['מרץ 2026']; const vals=[Math.round(b)];
+    for(let m=1;m<=240;m++){
+      if(b<=0)break;
+      b-=(pmt-b*r); if(b<0)b=0;
+      if(m%3===0){
+        const yr=2026.25+m/12;
+        labels.push((2026+m/12).toFixed(1).replace('.0',''));
+        vals.push(Math.round(b));
+      }
+    }
+    return{labels,vals};
+  }
+  const changed=simulate(extra,lump);
+  const base=simulate(0,0);
+
+  const maxLen=Math.max(changed.labels.length,base.labels.length);
+  const refLabels=changed.labels.length>=base.labels.length?changed.labels:base.labels;
+  const pad=arr=>{const a=[...arr];while(a.length<maxLen)a.push(0);return a;};
+
+  window.payoffChart.data.labels=refLabels;
+  window.payoffChart.data.datasets[0].data=pad(changed.vals);
+  window.payoffChart.data.datasets[1].data=pad(base.vals);
+  window.payoffChart.update();
+
+  const baseYears=(base.labels.length*3/12);
+  const changedYears=(changed.labels.length*3/12);
+  const baseEnd=Math.round(2026.25+baseYears);
+  const changedEnd=Math.round(2026.25+changedYears);
+  const yearsSaved=Math.max(0,baseEnd-changedEnd);
+
+  // Estimate interest saved
+  const r=rate/100/12;
+  let totalIntBase=0; let b2=369051;
+  for(let m=0;m<240;m++){if(b2<=0)break;const i=b2*r;totalIntBase+=i;b2-=(5780-i);}
+  let totalIntNew=0; let b3=369051-lump; if(b3<0)b3=0;
+  for(let m=0;m<240;m++){if(b3<=0)break;const i=b3*r;totalIntNew+=i;b3-=(5780+extra-i);}
+  const saved=Math.max(0,totalIntBase-totalIntNew-lump*0);
+
+  document.getElementById('interestSaved').textContent='₪'+Math.round(saved).toLocaleString();
+  document.getElementById('timeSaved').textContent=yearsSaved>0?`מקצר ב-${yearsSaved} שנים`:'אין קיצור';
+  document.getElementById('baseEndDate').textContent=baseEnd;
+  document.getElementById('newEndDate').textContent=changedEnd;
+}
+
+// ── FIRE SIMULATION ──
+function updateFire(){
+  const expenses=parseInt(document.getElementById('expenses').value);
+  const ret=parseFloat(document.getElementById('fireReturn').value)/100;
+  const save=parseInt(document.getElementById('monthlySave').value);
+  const wr=parseFloat(document.getElementById('withdrawRate').value)/100;
+  document.getElementById('expenses-val').textContent='₪'+expenses.toLocaleString();
+  document.getElementById('fireReturn-val').textContent=parseFloat(document.getElementById('fireReturn').value).toFixed(1)+'%';
+  document.getElementById('monthlySave-val').textContent='₪'+save.toLocaleString();
+  document.getElementById('withdrawRate-val').textContent=parseFloat(document.getElementById('withdrawRate').value).toFixed(2)+'%';
+
+  const target=expenses*12/wr;
+  let nw=3396729;
+  const labels=[],nwVals=[],targetLine=[];
+  let fireYear=null;
+  for(let y=0;y<=20;y++){
+    labels.push(2026+y);
+    nwVals.push(Math.round(nw));
+    targetLine.push(Math.round(target));
+    if(!fireYear&&nw>=target)fireYear=2026+y;
+    nw=nw*(1+ret)+save*12;
+  }
+
+  window.fireChart.data.labels=labels;
+  window.fireChart.data.datasets[0].data=nwVals;
+  window.fireChart.data.datasets[1].data=targetLine;
+  window.fireChart.update();
+
+  document.getElementById('fireTarget').textContent='₪'+Math.round(target).toLocaleString();
+  const away=fireYear?fireYear-2026:'20+';
+  document.getElementById('fireYear').textContent=fireYear?`מגיעים ב: ${fireYear} (~${away} שנים)`:'מעבר ל-20 שנה';
+  const prog=Math.min(100,(3396729/target*100)).toFixed(1);
+  document.getElementById('fireProgress').textContent=prog+'%';
+  document.getElementById('fireProgressBar').style.width=Math.min(100,prog)+'%';
+}
+
+// ── NAV ──
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+}
+function showTab(pg,id,el){
+  document.querySelectorAll('#page-'+pg+' .tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('#page-'+pg+' .tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(pg+'-'+id).classList.add('active');
+  el.classList.add('active');
+}
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('collapsed');
+  document.body.classList.toggle('collapsed');
+  document.querySelector('.toggle-btn').textContent=document.getElementById('sidebar').classList.contains('collapsed')?'▶':'◀';
+}
+
+window.addEventListener('load',initCharts);
+</script>
+</body>
+</html>
